@@ -109,7 +109,10 @@ async function main() {
       : ln < 5 ? `, so try the bulb: under the LED it may still look like one colour to you.` : `.`) +
     (isoDate(best.t) === isoDate(date) ? ` No pair in the past year comes apart more for you.`
       : ` The pair from <a href="?d=${isoDate(best.t)}">${best.t.toLocaleDateString(undefined, { month: "long", day: "numeric", year: best.t.getFullYear() === date.getFullYear() ? undefined : "numeric" })}</a>` +
-        ` comes apart most for you: ${Math.round(cvdBest(best.e))}, under ${bestLamp}.`);
+        ` comes apart most for you: ${Math.round(cvdBest(best.e))}, under ${bestLamp}.`) +
+    // Protanopia, the other red-green kind and about as common, sees these splits far better (never under 6 on any
+    // day, test.py holds that): without this, a protanope read deuteranopia's warning as their own.
+    ` With protanopia, the other kind, it is ${Math.round(day.protan)} apart under the bulb and ${Math.round(day.led_protan)} under a warm LED.`;
 
   // The week strip and the chart show the last lamp switched on (the bulb until one is): someone who tried
   // the LED, the lamp they own, should not be shown the bulb's colours under a caption that says "the bulb".
