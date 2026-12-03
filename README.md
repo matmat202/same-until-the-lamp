@@ -10,6 +10,9 @@ daylight (CIE D65) they differ by less than 1 ΔE₀₀, and under an incandesce
 under a warm-white LED (CIE LED-B1, 2733 K), where it splits almost as far (median 35, minimum 23). Colours that match under one light and
 not another are called *metamers*; this is the reason paint chips look different at home.
 
+A "See the squares as" switch repaints the pair as deuteranopia or protanopia would see it
+(simulated, Machado et al. 2009): under the bulb a deuteranope often sees almost no split at all.
+
 `pairs.json` is precomputed (366 days). Colour difference is CIEDE2000, checked against the
 Sharma et al. (2005) test pairs.
 

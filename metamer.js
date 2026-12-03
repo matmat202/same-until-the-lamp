@@ -54,33 +54,46 @@ async function main() {
 
   // Two lamps: the old incandescent (CIE A) and a warm-white LED (CIE LED-B1), the bulb most homes have now.
   const LAMP_NAME = { bulb: "Bulb", led: "LED" };
-  let on = null, timer = null;
-  function paint(which, grey) {
-    stage.style.backgroundColor = grey;
-    sw.forEach((el, i) => { el.style.backgroundColor = day[which][i]; });
+  let on = null, timer = null, adapted = false, shown = "daylight";
+  // "See the squares as": null for the reader's own eyes, or "deutan"/"protan", whose colours (day.cvd, build.py)
+  // are the shown ones run through Machado 2009, the very squares day.deutan and day.protan measure.
+  let sim = null;
+  const SIM_NAME = { deutan: "deuteranopia", protan: "protanopia" };
+  const colours = (e, which) => sim ? e.cvd[sim][which] : e[which];
+  function paint(which) {
+    shown = which;
+    stage.style.backgroundColor = sim ? data.grey_cvd[sim][which][0] : data.grey[which];
+    sw.forEach((el, i) => { el.style.backgroundColor = colours(day, which)[i]; });
+  }
+  // Only deuteranopia ever falls under 5 (test.py holds protanopia >= 5), and then "no longer the same" is untrue.
+  function adaptedText(which) {
+    const n = sim && day[(which === "led" ? "led_" : "") + sim];
+    return sim && n < 5 ? `…then your eyes adjust, but with ${SIM_NAME[sim]} they stay nearly one colour.`
+      : "…then your eyes adjust, and the two squares are no longer the same colour.";
   }
   function daylight() {
     clearTimeout(timer);
     stage.classList.remove("raw");
-    paint("daylight", data.grey.daylight);
-    on = null;
+    paint("daylight");
+    on = null; adapted = false;
     btn.textContent = "Switch on the warm bulb";
     ledBtn.textContent = "…or a warm LED";
     state.textContent = "Daylight: the two squares match.";
   }
   function lamp(which) {
     clearTimeout(timer);
-    on = which;
+    on = which; adapted = false;
     stage.classList.add("raw");
-    paint(which + "_raw", data.grey[which + "_raw"]);
+    paint(which + "_raw");
     state.textContent = `${LAMP_NAME[which]} on: everything goes orange at first…`;
     btn.textContent = which === "bulb" ? "Back to daylight" : "Switch on the warm bulb";
     ledBtn.textContent = which === "led" ? "Back to daylight" : "…or a warm LED";
     describe(which);
     timer = setTimeout(() => {
       stage.classList.remove("raw");
-      paint(which, data.grey[which]);
-      state.textContent = "…then your eyes adjust, and the two squares are no longer the same colour.";
+      paint(which);
+      adapted = true;
+      state.textContent = adaptedText(which);
     }, 700);
   }
   btn.addEventListener("click", () => { on === "bulb" ? daylight() : lamp("bulb"); });
@@ -121,15 +134,26 @@ async function main() {
     // The week ending on the shown day: each tile is that day's pair, daylight on top, the lamp below.
     $("week").innerHTML = [6, 5, 4, 3, 2, 1, 0].map(k => {
       const t = shift(-k), e = data.days[Math.min(dayIndex(t), data.days.length - 1)];
-      const cells = [...e.daylight, ...e[which]].map(c => `<span style="background:${c}"></span>`).join("");
+      const cells = [...colours(e, "daylight"), ...colours(e, which)].map(c => `<span style="background:${c}"></span>`).join("");
       return `<a href="?d=${isoDate(t)}"${k ? "" : ' aria-current="page"'}><span class="tile">${cells}</span>` +
         `${t.toLocaleDateString(undefined, { weekday: "short" })}<br>${t.getDate()}</a>`;
     }).join("");
-    $("weeknote").textContent = `Top half: the pair in daylight. Bottom half: the same pair under ${lampName}. Tap a day to try it.`;
-    chart($("chart"), data.nm, day.curves, day[which]);
-    $("legend").textContent = `Solid line: the left square. Dashed: the right square. Each line is drawn in the colour its square takes under ${lampName}.`;
+    const as = sim ? ` Colours as ${SIM_NAME[sim]} sees them (simulated).` : "";
+    $("weeknote").textContent = `Top half: the pair in daylight. Bottom half: the same pair under ${lampName}.${as} Tap a day to try it.`;
+    chart($("chart"), data.nm, day.curves, colours(day, which));
+    $("legend").textContent = `Solid line: the left square. Dashed: the right square. Each line is drawn in the colour its square takes under ${lampName}.${as}`;
   }
   describe("bulb");
+
+  // The switch repaints whatever is showing, in place: the lamp, the flash or daylight, the strip and the chart.
+  const simBtns = [...document.querySelectorAll("#sim button")];
+  simBtns.forEach(b => b.addEventListener("click", () => {
+    sim = b.dataset.sim || null;
+    simBtns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    paint(shown);
+    describe(on || "bulb");
+    if (adapted) state.textContent = adaptedText(on);
+  }));
 
   $("share").addEventListener("click", async () => {
     // The day's own stub (card.py): its link preview shows THIS pair, and it forwards ?d= to this page.

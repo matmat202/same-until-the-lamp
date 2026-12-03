@@ -42,6 +42,10 @@
   .week a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .tile { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 1; border: 3px solid #808080; }
   #gap { margin: 0 0 1.2rem; }
+  #cvd { margin-bottom: .5rem; }
+  .sim { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; color: var(--muted); font-size: .9rem; margin: 0 0 1.2rem; }
+  .sim button { padding: .3rem .7rem; }
+  .sim button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   h2 { font-size: 1.05rem; margin: 2rem 0 .4rem; }
   svg { width: 100%; height: auto; display: block; }
   .axis { stroke: var(--rule); }
@@ -73,6 +77,11 @@
   <p id="state" aria-live="polite"></p>
   <p class="fine" id="gap"></p>
   <p class="fine" id="cvd"></p>
+  <div class="sim" id="sim" role="group" aria-label="See the squares as">See the squares as
+    <button type="button" class="alt" data-sim="" aria-pressed="true">your eyes</button>
+    <button type="button" class="alt" data-sim="deutan" aria-pressed="false">deuteranopia</button>
+    <button type="button" class="alt" data-sim="protan" aria-pressed="false">protanopia</button>
+    <span>(simulated: Machado 2009)</span></div>
 
   <p>In daylight these two squares are the same colour. They are not the same paint. Under a warm
   incandescent bulb, once your eyes have adjusted, they come apart, and about as far under the warm-white LEDs
